@@ -88,7 +88,7 @@ func (s *Syncer) syncLoop(ctx context.Context, env *lmdb.Env, r *receiver.Receiv
 		if err == nil {
 			break
 		}
-		s.l.WithError(err).Info("Waiting for initial receiver listing")
+		s.l.WithError(err).Warn("Waiting for initial receiver listing")
 		time.Sleep(time.Second)
 	}
 
@@ -438,7 +438,7 @@ func (s *Syncer) LoadOnce(ctx context.Context, env *lmdb.Env, instance string, u
 					if dbiOpt.OverrideCreateFlags != nil {
 						flags = *dbiOpt.OverrideCreateFlags
 					}
-					ld.WithField("flags", flags).Warn("Creating new DBI from snapshot")
+					ld.WithField("flags", flags).Info("Creating new DBI from snapshot")
 					_, err := txn.OpenDBI(dbiName, lmdb.Create|uint(flags))
 					if err != nil {
 						return err
@@ -465,7 +465,7 @@ func (s *Syncer) LoadOnce(ctx context.Context, env *lmdb.Env, instance string, u
 					flags &= AllowedShadowDBIFlagsMask
 				}
 				ld.WithField("dbi", targetDBIName).
-					WithField("flags", flags).Warn("Creating new DBI from snapshot")
+					WithField("flags", flags).Info("Creating new DBI from snapshot")
 				_, err := txn.OpenDBI(targetDBIName, lmdb.Create|uint(flags))
 				if err != nil {
 					return err
